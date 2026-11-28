@@ -18,7 +18,7 @@ class DrawRoundedRectNode extends LogicNode {
 
 	#if arm_ui
 	override function run(from: Int) {
-		RenderToTexture.ensure2DContext("DrawPolygonNode");
+		RenderToTexture.ensure2DContext("DrawRoundedRectNode");
 
 		final anchorH: Int = inputs[4].get();
 		final anchorV: Int = inputs[5].get();
