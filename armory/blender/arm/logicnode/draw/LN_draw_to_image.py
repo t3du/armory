@@ -35,3 +35,4 @@ class DrawToImageNode(ArmLogicTreeNode):
         self.add_input('ArmIntSocket', 'sHeight')
 
         self.add_output('ArmNodeSocketAction', 'Draw')
+        self.add_output('ArmNodeSocketAction', 'Done')

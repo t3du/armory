@@ -29,15 +29,17 @@ class DrawToMaterialImageNode extends LogicNode {
 		runOutput(0);
 		RenderToTexture.g = null;
 		img.g2.end();
+
+		runOutput(1);
 	}
 
 	override function get(from: Int): Dynamic {
 		if(img == null) return null;
 
 		return switch(from){
-			case 1: img;
-			case 2: img.width;
-			case 3: img.height;
+			case 2: img;
+			case 3: img.width;
+			case 4: img.height;
 			default: null;
 		}
 	}
