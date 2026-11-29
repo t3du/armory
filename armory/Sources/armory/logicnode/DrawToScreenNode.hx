@@ -23,6 +23,9 @@ class DrawToScreenNode extends LogicNode {
 	var drawx: Float;
 	var drawy: Float;
 
+	var rtWidth: Int = -1;
+	var rtHeight: Int = -1;
+
 	public function new(tree: LogicTree) {
 		super(tree);	
 	}
@@ -51,7 +54,7 @@ class DrawToScreenNode extends LogicNode {
 
 			drawx = x - 0.5 * width * anchorH;
 			drawy = y - 0.5 * height * anchorV;
-			
+
 			RenderToTexture.g.rotate(angle, x, y);
 			RenderToTexture.g.color = Color.fromFloats(colorVec.x, colorVec.y, colorVec.z, colorVec.w);
 			RenderToTexture.g.drawScaledSubImage(img, sx, sy, swidth, sheight, drawx, drawy, width, height);
@@ -61,10 +64,21 @@ class DrawToScreenNode extends LogicNode {
 
 		} else {
 
-			if (img == null)
-				img = kha.Image.createRenderTarget(inputs[2].get(), inputs[3].get(),
+			var width: Int = inputs[2].get();
+			var height: Int = inputs[3].get();
+
+			if (img == null || rtWidth != width || rtHeight != height) {
+
+				if (img != null)
+					img.unload();
+
+				img = kha.Image.createRenderTarget(width, height,
 					kha.graphics4.TextureFormat.RGBA32,
 					kha.graphics4.DepthStencilFormat.NoDepthAndStencil);
+
+				rtWidth = width;
+				rtHeight = height;
+			}
 
 			RenderToTexture.ensureEmptyRenderTarget("DrawToScreenNode");
 			img.g2.begin(inputs[16].get(), Color.Transparent);
@@ -75,6 +89,6 @@ class DrawToScreenNode extends LogicNode {
 
 		}
 
-	}	
+	}
 
 }
