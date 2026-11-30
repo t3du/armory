@@ -37,6 +37,46 @@ write_material_attribs_post: Optional[Callable[[dict[str, Any], shader.Shader], 
 write_vertex_attribs: Optional[Callable[[shader.Shader], bool]] = None
 
 
+def _color_socket_uses_image(socket, visited=None):
+    if visited is None:
+        visited = set()
+    key = id(socket)
+    if key in visited:
+        return False
+    visited.add(key)
+
+    for link in socket.links:
+        node = link.from_node
+        if node.type == 'TEX_IMAGE' and node.image is not None \
+                and node.image.colorspace_settings.name == 'sRGB':
+            return True
+        for inp in node.inputs:
+            if inp.is_linked and _color_socket_uses_image(inp, visited):
+                return True
+    return False
+
+
+def _surface_basecolor_uses_image(socket, visited=None):
+    if visited is None:
+        visited = set()
+    key = id(socket)
+    if key in visited:
+        return False
+    visited.add(key)
+
+    for link in socket.links:
+        node = link.from_node
+        if node.type in ('MIX_SHADER', 'ADD_SHADER'):
+            if any(_surface_basecolor_uses_image(inp, visited) for inp in node.inputs if inp.type == 'SHADER'):
+                return True
+            continue
+
+        color_inputs = [inp for inp in node.inputs if inp.name in ('Base Color', 'Color')]
+        if any(_color_socket_uses_image(inp) for inp in color_inputs):
+            return True
+    return False
+
+
 def make(context_id, rpasses):
     wrd = bpy.data.worlds['Arm']
     rpdat = arm.utils.get_rp()
@@ -92,7 +132,10 @@ def make(context_id, rpasses):
     if mat_state.material.arm_solid:
         if rid == 'Forward':
             con_mesh.frag.write('fragColor[0].rgb = mix(basecol, fragColor[0].rgb, mixColor);')
-            if '_LDR' in wrd.world_defs:
+            if rpdat.arm_material_model == 'Solid':
+                if _surface_basecolor_uses_image(mat_state.output_node.inputs[0]):
+                    con_mesh.frag.write('fragColor[0].rgb = pow(fragColor[0].rgb, vec3(1.0 / 2.2));')
+            elif '_LDR' in wrd.world_defs:
                 con_mesh.frag.write('fragColor[0].rgb = pow(fragColor[0].rgb, vec3(1.0 / 2.2));')
     
     make_finalize.make(con_mesh)
@@ -269,6 +312,10 @@ def make_deferred(con_mesh, rpasses):
             frag.write('if (materialID == 2) matid = 2;')
     else:
         frag.write('const uint matid = 0;')
+
+    if rpdat.arm_material_model == 'Solid' \
+            and _surface_basecolor_uses_image(mat_state.output_node.inputs[0]):
+        frag.write('basecol = pow(basecol, vec3(1.0 / 2.2));')
 
     frag.write('fragColor[GBUF_IDX_0] = vec4(n.xy, roughness, packFloatInt16(metallic, matid));')
     frag.write('fragColor[GBUF_IDX_1] = vec4(basecol, packFloat2(occlusion, specular));')
@@ -528,7 +575,7 @@ def make_forward_solid(con_mesh):
     else:
         frag.write('fragColor = vec4(basecol, 1.0);')
 
-    if '_LDR' in wrd.world_defs:
+    if _surface_basecolor_uses_image(mat_state.output_node.inputs[0]) and not mat_state.material.arm_solid:
         frag.write('fragColor.rgb = pow(fragColor.rgb, vec3(1.0 / 2.2));')
 
 
