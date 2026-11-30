@@ -23,7 +23,7 @@ class ZuiElementStateNode extends LogicNode {
 		if (started) runOutput(2);
 		if (pushed) runOutput(3);
 		if (released) runOutput(4);
-		runOutput(4);
+		runOutput(5);
 	}
 	#end
 }
