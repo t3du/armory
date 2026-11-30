@@ -17,7 +17,7 @@ class DrawObjectDisplayNode(ArmLogicTreeNode):
 		self.add_input('ArmNodeSocketAction', 'Start')
 		self.add_input('ArmNodeSocketAction', 'Stop')
 		self.add_input('ArmNodeSocketObject', 'Object')
-		self.add_input('ArmIntSocket', '0/1/2=Bounds/Wireframe/Outline')
+		self.add_input('ArmIntSocket', '0/1/2 = Bounds/Wireframe/Outline')
 		self.add_input('ArmColorSocket', 'Color', default_value=[1.0, 1.0, 1.0, 1.0])
 		self.add_input('ArmFloatSocket', 'Strength', default_value=0.1)
 
