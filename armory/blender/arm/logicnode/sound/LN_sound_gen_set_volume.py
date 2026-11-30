@@ -9,7 +9,6 @@ class SoundGenSetVolumeNode(ArmLogicTreeNode):
     @input Volume: 0 to 1. Default 1.
 
     @output Out: Activated after setVolume().
-    @output SoundGen: Same generator.
     """
     bl_idname = 'LNSoundGenSetVolumeNode'
     bl_label = 'SoundGen Set Volume'
