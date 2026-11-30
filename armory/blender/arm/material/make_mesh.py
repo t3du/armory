@@ -92,7 +92,9 @@ def make(context_id, rpasses):
     if mat_state.material.arm_solid:
         if rid == 'Forward':
             con_mesh.frag.write('fragColor[0].rgb = mix(basecol, fragColor[0].rgb, mixColor);')
-
+            if '_LDR' in wrd.world_defs:
+                con_mesh.frag.write('fragColor[0].rgb = pow(fragColor[0].rgb, vec3(1.0 / 2.2));')
+    
     make_finalize.make(con_mesh)
 
     assets.vs_equal(con_mesh, assets.shader_cons['mesh_vert'])

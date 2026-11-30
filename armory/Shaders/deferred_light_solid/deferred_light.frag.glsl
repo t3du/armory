@@ -10,4 +10,8 @@ out vec4 fragColor;
 
 void main() {
 	fragColor.rgb = textureLod(gbuffer1, texCoord, 0.0).rgb; // Basecolor.rgb
+	
+	#ifdef _LDR
+    fragColor.rgb = pow(fragColor.rgb, vec3(1.0 / 2.2));
+	#endif
 }
