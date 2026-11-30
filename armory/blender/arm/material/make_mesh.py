@@ -131,12 +131,15 @@ def make(context_id, rpasses):
 
     if mat_state.material.arm_solid:
         if rid == 'Forward':
-            con_mesh.frag.write('fragColor[0].rgb = mix(basecol, fragColor[0].rgb, mixColor);')
+            if rpdat.arm_material_model in ('Mobile', 'Solid'):
+                con_mesh.frag.add_uniform('float mixColor', '_mixColor')
+            frag_color = 'fragColor.rgb' if rpdat.arm_material_model in ('Mobile', 'Solid') else 'fragColor[0].rgb'
+            con_mesh.frag.write(f'{frag_color} = mix(basecol, {frag_color}, mixColor);')
             if rpdat.arm_material_model == 'Solid':
                 if _surface_basecolor_uses_image(mat_state.output_node.inputs[0]):
-                    con_mesh.frag.write('fragColor[0].rgb = pow(fragColor[0].rgb, vec3(1.0 / 2.2));')
+                    con_mesh.frag.write(f'{frag_color} = pow({frag_color}, vec3(1.0 / 2.2));')
             elif '_LDR' in wrd.world_defs:
-                con_mesh.frag.write('fragColor[0].rgb = pow(fragColor[0].rgb, vec3(1.0 / 2.2));')
+                con_mesh.frag.write(f'{frag_color} = pow({frag_color}, vec3(1.0 / 2.2));')
     
     make_finalize.make(con_mesh)
 
@@ -156,8 +159,7 @@ def make_base(con_mesh, parse_opacity):
     tese = None
 
     if mat_state.material.arm_solid:
-        if arm.utils.get_rp().rp_renderer == 'Forward':
-            frag.add_uniform('float mixColor', '_mixColor')
+        frag.add_uniform('float mixColor', '_mixColor')
 
     billboard = mat_state.material.arm_billboard
     if billboard == 'spherical':
@@ -302,7 +304,7 @@ def make_deferred(con_mesh, rpasses):
     frag.write('n.xy = n.z >= 0.0 ? n.xy : octahedronWrap(n.xy);')
 
     is_shadeless = mat_state.emission_type == mat_state.EmissionType.SHADELESS
-    if is_shadeless or '_SSS' in wrd.world_defs or '_Hair' in wrd.world_defs:
+    if is_shadeless or mat_state.material.arm_solid or '_SSS' in wrd.world_defs or '_Hair' in wrd.world_defs:
         frag.write('uint matid = 0;')
         if is_shadeless:
             frag.write('matid = 1;')
@@ -310,6 +312,11 @@ def make_deferred(con_mesh, rpasses):
         if '_SSS' in wrd.world_defs or '_Hair' in wrd.world_defs:
             frag.add_uniform('int materialID')
             frag.write('if (materialID == 2) matid = 2;')
+        if mat_state.material.arm_solid and not is_shadeless:
+            if '_SSS' in wrd.world_defs or '_Hair' in wrd.world_defs:
+                frag.write('if (materialID != 2) matid = 3;')
+            else:
+                frag.write('matid = 3;')
     else:
         frag.write('const uint matid = 0;')
 
@@ -317,7 +324,10 @@ def make_deferred(con_mesh, rpasses):
             and _surface_basecolor_uses_image(mat_state.output_node.inputs[0]):
         frag.write('basecol = pow(basecol, vec3(1.0 / 2.2));')
 
-    frag.write('fragColor[GBUF_IDX_0] = vec4(n.xy, roughness, packFloatInt16(metallic, matid));')
+    if mat_state.material.arm_solid and not is_shadeless:
+        frag.write('fragColor[GBUF_IDX_0] = vec4(n.xy, matid == 3 ? packSolidRoughMix(roughness, mixColor) : roughness, packFloatInt16(metallic, matid));')
+    else:
+        frag.write('fragColor[GBUF_IDX_0] = vec4(n.xy, roughness, packFloatInt16(metallic, matid));')
     frag.write('fragColor[GBUF_IDX_1] = vec4(basecol, packFloat2(occlusion, specular));')
 
     if '_gbuffer2' in wrd.world_defs:

@@ -201,6 +201,8 @@ void main() {
 	float metallic;
 	uint matid;
 	unpackFloatInt16(g0.a, metallic, matid);
+	float mixColor = 1.0;
+	if (matid == 3) unpackSolidRoughMix(g0.b, roughness, mixColor);
 
 	vec4 g1 = textureLod(gbuffer1, texCoord, 0.0); // Basecolor.rgb, spec/occ
 	vec2 occspec = unpackFloat2(g1.a);
@@ -514,6 +516,8 @@ void main() {
 		);
 	}
 #endif // _Clusters
+
+	if (matid == 3) fragColor.rgb = mix(g1.rgb, fragColor.rgb, mixColor);
 
 	fragColor.a = 1.0; // Mark as opaque
 }

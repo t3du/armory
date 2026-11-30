@@ -750,12 +750,10 @@ class ARM_PT_MaterialPropsPanel(bpy.types.Panel):
         layout.prop(mat, 'arm_depth_read')
         layout.prop(mat, 'arm_overlay')
         layout.prop(mat, 'arm_decal')
+        layout.prop(mat, 'arm_solid')
         columnb = layout.column()
-        columnb.enabled = arm.utils.get_rp().rp_renderer == 'Forward'
-        columnb.prop(mat, 'arm_solid')
-        columnc = columnb.column()
-        columnc.enabled = mat.arm_solid
-        columnc.prop(mat, 'arm_solid_factor')
+        columnb.enabled = mat.arm_solid
+        columnb.prop(mat, 'arm_solid_factor')
         layout.prop(mat, 'arm_discard')
         columnb = layout.column()
         columnb.enabled = mat.arm_discard
@@ -2157,13 +2155,11 @@ class ARM_OT_EditCustomCompositor(bpy.types.Operator):
     file_name: bpy.props.StringProperty()
 
     def execute(self, context):
-        import os
         target_file = os.path.join(arm.utils.get_fp(), 'Compositor', self.file_name)
         arm.utils.open_editor(target_file)
         return {'FINISHED'}
 
 def init_custom_compositor():
-    import os
     import shutil
     
     fp = arm.utils.get_fp()

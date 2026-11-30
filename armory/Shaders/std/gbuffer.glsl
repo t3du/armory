@@ -150,4 +150,16 @@ void unpackFloatInt16(const float val, out float f, out uint i) {
 	f = (bitsValue & ~(0xF << numBitFloat)) / maxValFloat;
 }
 
+float packSolidRoughMix(const float roughness, const float mixColor) {
+	uint bitsRoughness = uint(clamp(roughness, 0.0, 1.0) * 63.0 + 0.5);
+	uint bitsMixColor = uint(clamp(mixColor, 0.0, 1.0) * 31.0 + 0.5);
+	return float((bitsRoughness << 5) | bitsMixColor) / 2048.0;
+}
+
+void unpackSolidRoughMix(const float val, out float roughness, out float mixColor) {
+	uint bits = uint(val * 2048.0 + 0.5);
+	roughness = float((bits >> 5) & 0x3Fu) / 63.0;
+	mixColor = float(bits & 0x1Fu) / 31.0;
+}
+
 #endif
