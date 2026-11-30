@@ -139,6 +139,10 @@ class SoundGenerator {
 		if (sound != null) sound.sampleRate = Std.int(samplingRate * pitch);
 	}
 
+	public function setPosition(position: Float): Void {
+		if (channel != null && position < channel.length){ channel.position = position; }
+	}
+
 	public function write(file: String): Void {
 		if (byteData == null) return;
 
