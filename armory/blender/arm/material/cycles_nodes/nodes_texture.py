@@ -164,7 +164,8 @@ def parse_tex_image(node: bpy.types.ShaderNodeTexImage, out_socket: bpy.types.No
                 'file': ''
             }
             if use_color_out:
-                return '{0}.rgb'.format(c.texture_store(node, tex, tex_name, to_linear=False, tex_link=tex_link, is_arm_mat_param=is_arm_mat_param))
+                to_linear = arm.utils.get_rp().arm_material_model != 'Solid'
+                return '{0}.rgb'.format(c.texture_store(node, tex, tex_name, to_linear=to_linear, tex_link=tex_link, is_arm_mat_param=is_arm_mat_param))
             return '{0}.a'.format(c.texture_store(node, tex, tex_name, to_linear=True, tex_link=tex_link, is_arm_mat_param=is_arm_mat_param))
 
         # Pink color for missing texture
