@@ -25,8 +25,8 @@ class MeshBuild extends Trait {
 	var elapsedFrames: Float = 0.0;
 	var isRunning: Bool = true;
 
-	var origIndices: Array<Int> = [];
-	var faceOrder: Array<Int> = [];
+	var origIndices: Array<Array<Int>> = [];
+	var faceOrder: Array<Array<Int>> = [];
 
 	public function new() {
 		super();
@@ -37,35 +37,52 @@ class MeshBuild extends Trait {
 		mesh = cast(object, MeshObject);
 		if (mesh == null || mesh.data == null || mesh.data.geom == null) return;
 
-		totalTris = mesh.data.geom.numTris;
-		totalIndices = totalTris * 3;
-		totalFaces = Std.int(Math.ceil(totalTris / 2));
-
-		if (mesh.data.geom.indexBuffers.length > 0) {
-			var ib = mesh.data.geom.indexBuffers[0];
+		for (b in 0...mesh.data.geom.indexBuffers.length) {
+			var ib = mesh.data.geom.indexBuffers[b];
 			var locked = ib.lock();
 
-			for (i in 0...totalIndices) {
-				origIndices.push(locked[i]);
+			var tris = Std.int(locked.length / 3);
+			var faces = Std.int(Math.ceil(tris / 2));
+
+			totalTris += tris;
+			totalIndices += locked.length;
+			totalFaces += faces;
+
+			var indices:Array<Int> = [];
+			var order:Array<Int> = [];
+
+			for (i in 0...locked.length) {
+				indices.push(locked[i]);
 			}
 
-			for (i in 0...totalFaces) {
-				faceOrder.push(i);
+			for (i in 0...faces) {
+				order.push(i);
 			}
 
 			if (randomize) {
-				for (i in 0...totalFaces) {
-					var r = Std.int(Math.random() * totalFaces);
-					var temp = faceOrder[i];
-					faceOrder[i] = faceOrder[r];
-					faceOrder[r] = temp;
+				for (i in 0...faces) {
+					var r = Std.int(Math.random() * faces);
+					var temp = order[i];
+					order[i] = order[r];
+					order[r] = temp;
+				}
+			}
+
+			origIndices.push(indices);
+			faceOrder.push(order);
+
+			if (!reversed) {
+				for (i in 0...tris) {
+					var idx = i * 3;
+					locked[idx + 1] = locked[idx];
+					locked[idx + 2] = locked[idx];
 				}
 			}
 
 			ib.unlock();
 		}
 
-		mesh.data.geom.count = reversed ? totalIndices : 0;
+		mesh.data.geom.count = -1;
 		notifyOnUpdate(update);
 	}
 
@@ -86,45 +103,53 @@ class MeshBuild extends Trait {
 		}
 
 		var progress = reversed ? (1.0 - rawProgress) : rawProgress;
-		var targetFaces = Std.int(progress * totalFaces);
 
-		if (mesh.data.geom.indexBuffers.length > 0) {
-			var ib = mesh.data.geom.indexBuffers[0];
+		for (b in 0...mesh.data.geom.indexBuffers.length) {
+			var ib = mesh.data.geom.indexBuffers[b];
 			var indicesA = ib.lock();
 
+			var targetFaces = Std.int(progress * faceOrder[b].length);
+
 			var writeIdx = 0;
+
 			for (f in 0...targetFaces) {
-				var faceIdx = faceOrder[f];
+				var faceIdx = faceOrder[b][f];
 				var startTri = faceIdx * 2;
 
-				if (startTri * 3 < totalIndices) {
-					indicesA[writeIdx] = origIndices[startTri * 3];
-					indicesA[writeIdx + 1] = origIndices[startTri * 3 + 1];
-					indicesA[writeIdx + 2] = origIndices[startTri * 3 + 2];
+				if (startTri * 3 < origIndices[b].length) {
+					indicesA[writeIdx] = origIndices[b][startTri * 3];
+					indicesA[writeIdx + 1] = origIndices[b][startTri * 3 + 1];
+					indicesA[writeIdx + 2] = origIndices[b][startTri * 3 + 2];
 					writeIdx += 3;
 				}
 
-				if ((startTri + 1) * 3 < totalIndices) {
-					indicesA[writeIdx] = origIndices[(startTri + 1) * 3];
-					indicesA[writeIdx + 1] = origIndices[(startTri + 1) * 3 + 1];
-					indicesA[writeIdx + 2] = origIndices[(startTri + 1) * 3 + 2];
+				if ((startTri + 1) * 3 < origIndices[b].length) {
+					indicesA[writeIdx] = origIndices[b][(startTri + 1) * 3];
+					indicesA[writeIdx + 1] = origIndices[b][(startTri + 1) * 3 + 1];
+					indicesA[writeIdx + 2] = origIndices[b][(startTri + 1) * 3 + 2];
 					writeIdx += 3;
 				}
 			}
 
+			for (i in Std.int(writeIdx / 3)...Std.int(origIndices[b].length / 3)) {
+				var idx = i * 3;
+				indicesA[idx + 1] = indicesA[idx];
+				indicesA[idx + 2] = indicesA[idx];
+			}
+
 			ib.unlock();
-			mesh.data.geom.count = writeIdx;
 		}
 
 		if (finished && !reversed) {
-			if (mesh.data.geom.indexBuffers.length > 0) {
-				var ib = mesh.data.geom.indexBuffers[0];
+			for (b in 0...mesh.data.geom.indexBuffers.length) {
+				var ib = mesh.data.geom.indexBuffers[b];
 				var indicesA = ib.lock();
-				for (i in 0...totalIndices) {
-					indicesA[i] = origIndices[i];
+
+				for (i in 0...origIndices[b].length) {
+					indicesA[i] = origIndices[b][i];
 				}
+
 				ib.unlock();
-				mesh.data.geom.count = totalIndices;
 			}
 		}
 	}
