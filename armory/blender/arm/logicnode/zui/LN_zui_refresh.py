@@ -1,7 +1,7 @@
 from arm.logicnode.arm_nodes import *
 
 
-class SetZuiThemeValuesNode(ArmLogicTreeNode):
+class ZuiRefreshNode(ArmLogicTreeNode):
     """
     """
     bl_idname = 'LNZuiRefreshNode'
