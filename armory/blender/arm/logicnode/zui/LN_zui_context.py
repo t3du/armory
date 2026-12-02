@@ -10,8 +10,8 @@ class ZuiContextNode(ArmLogicTreeNode):
 
     def arm_init(self, context):
         self.add_input('ArmNodeSocketAction', 'Draw')
-        self.add_input('ArmStringSocket', 'Font', default_value='font_default.ttf')
         self.add_input('ArmFloatSocket', 'Scale Factor', default_value=1.0)
+        self.add_input('ArmStringSocket', 'Font', default_value='font_default.ttf')
         self.add_input('ArmIntSocket', 'Font Size')
         self.add_input('ArmStringSocket', 'Theme')
 

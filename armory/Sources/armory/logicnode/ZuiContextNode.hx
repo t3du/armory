@@ -56,9 +56,9 @@ class ZuiContextNode extends LogicNode {
 
 	function initializeUi() {
 		loading = true;
-		var fontName: String = inputs[1].get();
+		scaleFactor = inputs[1].get();
+		var fontName: String = inputs[2].get();
 		if (fontName == null || fontName == "") fontName = "font_default.ttf";
-		scaleFactor = inputs[2].get();
 		if (scaleFactor <= 0) scaleFactor = 1.0;
 		fontSize = inputs[3].get();
 		var themeName: String = inputs[4].get();
