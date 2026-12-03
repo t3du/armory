@@ -7,7 +7,7 @@ class GetSoundGenDataNode extends LogicNode {
 	override function get(from: Int): Dynamic {
 		var generator: SoundGenerator = inputs[0].get();
 
-		if (generator == null || generator.sound == null) return 0.0;
+		if (generator == null || generator.sound == null) return from == 1 ? 0 : 0.0;
 
 		return switch (from) {
 			case 0:	generator.channel != null ? generator.channel.volume : 0.0;
