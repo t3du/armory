@@ -18,6 +18,7 @@ class ZuiWindowNode(ArmLogicTreeNode):
         self.add_input('ArmBoolSocket', 'Relative')
         self.add_input('ArmFloatSocket', 'Scroll')
         self.add_input('ArmBoolSocket', 'Scroll Override')
+        self.add_input('ArmBoolSocket', 'Redraws')
 
         self.add_output('ArmNodeSocketAction', 'Content')
         self.add_output('ArmNodeSocketAction', 'Next')

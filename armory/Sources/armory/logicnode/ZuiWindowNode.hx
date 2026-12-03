@@ -49,6 +49,8 @@ class ZuiWindowNode extends LogicNode {
 			cy = y + h / 2 + handle.dragY;
 		}
 
+		if (inputs[9].get()) handle.redraws = 1;
+	
 		var isRedrawing = ui.window(handle, Std.int(x), Std.int(y), w, h, inputs[5].get());
 		if (isRedrawing) runOutput(0);
 		runOutput(1);
