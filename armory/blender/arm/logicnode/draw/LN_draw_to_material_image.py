@@ -23,7 +23,7 @@ class DrawToMaterialImageNode(ArmLogicTreeNode):
     @output Height: Height of the image
     """
     bl_idname = 'LNDrawToMaterialImageNode'
-    bl_label = 'Draw To Material Image'
+    bl_label = 'Draw To Material Image RT'
     arm_section = 'draw'
     arm_version = 1
 
