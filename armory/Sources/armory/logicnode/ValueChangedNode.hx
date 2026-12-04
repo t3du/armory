@@ -21,7 +21,6 @@ class ValueChangedNode extends LogicNode {
 			initialValue = clone(currentValue);
 			lastValue = clone(initialValue);
 			initialized = true;
-			runOutput(0);
 			runOutput(2);
 			return;
 		}
