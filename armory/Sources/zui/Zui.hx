@@ -738,14 +738,20 @@ class Zui {
 		return started ? State.Started : released ? State.Released : down ? State.Down : hover ? State.Hovered : State.Idle;
 	}
 
-	public function title(text: String, align = Align.Left, color: Int = -1) {
+	public function title(text: String, align = Align.Left, color: Int = -1): State {
 		var lines = text.split("\n");
 		var lineH = Math.max(ELEMENT_H(), ops.font.height(fontSize));
 		var totalH = lineH * lines.length;
 		if (!isVisible(totalH)) {
 			endElement(totalH + ELEMENT_OFFSET());
-			return;
+			return State.Idle;
 		}
+
+		var started = getStarted(totalH);
+		var down = getPushed(totalH);
+		var released = getReleased(totalH);
+		var hover = getHover(totalH);
+
 		g.color = t.WINDOW_BG_COL;
 		g.fillRect(_x, _y, _w, totalH);
 		if (color != -1) {
@@ -760,6 +766,7 @@ class Zui {
 		}
 		_y = origY;
 		endElement(totalH + ELEMENT_OFFSET());
+		return started ? State.Started : released ? State.Released : down ? State.Down : State.Idle;
 	}
 
 	public function text(text: String, align = Align.Left, bg = 0x00000000): State {
