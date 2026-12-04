@@ -37,6 +37,8 @@ class ZuiInlineRadioNode extends LogicNode {
 		};
 		
 		if (handle == null) handle = new Handle({position: inputs[3].get()});
+		else handle.position = inputs[3].get();
+		
 		position = Ext.inlineRadio(ui, handle, inputs[1].get(), align);
 		if (handle.changed) runOutput(0);
 		runOutput(1);

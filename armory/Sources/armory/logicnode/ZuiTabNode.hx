@@ -32,6 +32,7 @@ class ZuiTabNode extends LogicNode {
 		}
 
 		if (handle == null) handle = new Handle({position: inputs[4].get()});
+		else handle.position = inputs[4].get();
 
 		for (i in 0...tabs.length) 
 			if (colors != null && colors[i] != null)

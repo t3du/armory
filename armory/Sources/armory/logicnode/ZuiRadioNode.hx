@@ -30,6 +30,7 @@ class ZuiRadioNode extends LogicNode {
 		}
 
 		if (handle == null) handle = new Handle({position: inputs[3].get()});
+		else handle.position = inputs[3].get();
 		if (handle.position < 0 || handle.position >= texts.length) handle.position = 0;
 		for (i in 0...texts.length) {
 			if (labels != null && labels[i] != '')
