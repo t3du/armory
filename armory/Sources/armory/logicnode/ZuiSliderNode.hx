@@ -21,8 +21,6 @@ class ZuiSliderNode extends LogicNode {
 		if (ui == null) return;
 
 		if (handle == null) handle = new Handle({value: inputs[4].get()});
-		else 
-			handle.value = inputs[4].get();
 		var align: Align = switch (inputs[8].get()) {
 			case 0: Align.Left;
 			case 1: Align.Center;
