@@ -92,6 +92,8 @@ class GetImageColorNode extends LogicNode {
 		var b =	pixels.get(l * 4 + 2)/255;
 		var a = pixels.get(l * 4 + 3)/255;
 
+		if (Lambda.has(['Render', 'Render&Render2D'], property0)) a = 1;
+
 		var v = new Vec4(r, g, b, a);
 		
 		return v;
