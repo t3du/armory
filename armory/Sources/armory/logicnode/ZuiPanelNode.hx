@@ -21,7 +21,6 @@ class ZuiPanelNode extends LogicNode {
 		if (ui == null) return;
 
 		if (handle == null) handle = new Handle({selected: inputs[5].get()});
-		else handle.selected = inputs[5].get();
 		selected = ui.panel(handle, inputs[1].get(), inputs[2].get(), inputs[3].get(), inputs[4].get());
 		var panelChanged = handle.changed;
 		if (selected) {

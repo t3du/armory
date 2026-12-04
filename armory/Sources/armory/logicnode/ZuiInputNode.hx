@@ -23,10 +23,10 @@ class ZuiInputNode extends LogicNode {
 		var ui = Zui.current;
 		if (ui == null) return;
 
-		if (handle == null)	handle = new Handle({text: inputs[4].get()});
-		else handle.text = inputs[4].get();
-
-		value = handle.text;
+		if (handle == null) {
+			handle = new Handle({text: inputs[4].get()});
+			value = handle.text;
+		}
 
 		var align: Align = switch (inputs[2].get()) {
 			case 0: Align.Left;

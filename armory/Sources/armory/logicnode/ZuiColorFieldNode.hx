@@ -24,10 +24,10 @@ class ZuiColorFieldNode extends LogicNode {
 		var ui = Zui.current;
 		if (ui == null) return;
 
-		var initial: Vec4 = inputs[1].get();
-		if (handle == null) handle = new Handle({color: Color.fromFloats(initial.x, initial.y, initial.z, initial.w)});
-		else handle.color = Color.fromFloats(initial.x, initial.y, initial.z, initial.w);
-
+		if (handle == null) {
+			var initial: Vec4 = inputs[1].get();
+			handle = new Handle({color: Color.fromFloats(initial.x, initial.y, initial.z, initial.w)});
+		}
 		var previousColor = handle.color;
 		Ext.colorField(ui, handle, inputs[2].get());
 		color.set(handle.color.R, handle.color.G, handle.color.B, handle.color.A);

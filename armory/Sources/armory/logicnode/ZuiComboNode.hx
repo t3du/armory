@@ -35,9 +35,7 @@ class ZuiComboNode extends LogicNode {
 		};
 
 		if (handle == null) handle = new Handle({position: inputs[6].get()});
-		else handle.position = inputs[6].get();
 		if (handle.position < 0 || handle.position >= texts.length) handle.position = 0;
-
 		position = ui.combo(handle, texts, inputs[2].get(), inputs[3].get(), align, inputs[5].get());
 
 		if (handle.changed) runOutput(0);
