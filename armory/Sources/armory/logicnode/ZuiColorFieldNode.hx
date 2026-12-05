@@ -30,8 +30,13 @@ class ZuiColorFieldNode extends LogicNode {
 		}
 
 		Ext.colorField(ui, handle, inputs[2].get());
-		color.set(handle.color.R, handle.color.G, handle.color.B, handle.color.A);
-		if (handle.changed) runOutput(0);
+		var r = handle.color.R;
+		var g = handle.color.G;
+		var b = handle.color.B;
+		var a = handle.color.A;
+		var changed = color.x != r || color.y != g || color.z != b || color.w != a;
+		color.set(r, g, b, a);
+		if (changed) runOutput(0);
 		runOutput(1);
 	}
 
