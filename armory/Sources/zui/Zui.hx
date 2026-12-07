@@ -1768,7 +1768,7 @@ class Zui {
 			g.fillCircle(x + r, y + h - r, r);
 			g.fillCircle(x + w - r, y + h - r, r);
 		} else {
-            g.drawRect(x, y, w, h); 
+			g.drawRect(x, y, w, h);
 		}
 	}
 
