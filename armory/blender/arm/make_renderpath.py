@@ -419,6 +419,7 @@ def build():
         assets.add_shader_pass('chromatic_aberration_pass')
 
     ignoreIrr = False
+    has_volume = False
 
     for obj in bpy.data.objects:
         if obj.type == "MESH":
@@ -430,8 +431,23 @@ def build():
                     if mat.arm_ignore_irradiance:
                         ignoreIrr = True
 
+                    if mat.use_nodes and mat.node_tree:
+                        for node in mat.node_tree.nodes:
+                            if node.type == 'OUTPUT_MATERIAL':
+                                volume_socket = node.inputs.get('Volume')
+                                if volume_socket and volume_socket.is_linked:
+                                    from_node = volume_socket.links[0].from_node
+                                    while from_node.bl_idname == 'NodeReroute' and from_node.inputs[0].is_linked:
+                                        from_node = from_node.inputs[0].links[0].from_node
+                                    is_arm_volume = (from_node.type == 'GROUP' and from_node.node_tree is not None and from_node.node_tree.name.startswith('Armory Volume'))
+                                    if from_node.bl_idname == 'ShaderNodeVolumePrincipled' or is_arm_volume:
+                                        has_volume = True
+
     if ignoreIrr:
         wrd.world_defs += '_IgnoreIrr'
+
+    if has_volume:
+        assets.add_khafile_def('rp_volumes')
 
     gbuffer2 = '_Veloc' in wrd.world_defs or '_IgnoreIrr' in wrd.world_defs
     if gbuffer2:

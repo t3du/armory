@@ -708,6 +708,16 @@ class RenderPathDeferred {
 		}
 		#end
 
+		#if rp_volumes
+		{
+			path.setDepthFrom("tex", "gbuffer1"); // Unbind depth so we can read it
+			path.setTarget("tex");
+			path.bindTarget("_main", "gbufferD");
+			path.drawMeshes("volume");
+			path.setDepthFrom("tex", "gbuffer0"); // Re-bind depth
+		}
+		#end
+
 		#if rp_volumetriclight
 		{
 			path.setTarget("singlea");

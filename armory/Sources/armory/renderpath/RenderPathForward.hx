@@ -59,6 +59,27 @@ class RenderPathForward {
 			Inc.drawTranslucency("lbuffer0");
 		}
 		#end
+
+		#if rp_volumes
+		{
+			#if rp_render_to_texture
+			{
+				path.setDepthFrom("lbuffer0", "bufa"); // Unbind depth so we can read it
+				path.depthToRenderTarget.set("main", path.renderTargets.get("buf"));
+				path.setTarget("lbuffer0");
+				path.bindTarget("_main", "gbufferD");
+				path.drawMeshes("volume");
+				path.setDepthFrom("lbuffer0", "buf"); // Re-bind depth
+				path.depthToRenderTarget.set("main", path.renderTargets.get("lbuffer0"));
+			}
+			#else
+			{
+				RenderPathCreator.setTargetMeshes();
+				path.drawMeshes("volume");
+			}
+			#end
+		}
+		#end
 	}
 
 	public static function applyConfig() {
@@ -163,7 +184,7 @@ class RenderPathForward {
 			}
 			#end
 
-			#if ((rp_supersampling == 4) || (rp_antialiasing == "SMAA") || (rp_antialiasing == "TAA") || (rp_depth_texture))
+			#if ((rp_supersampling == 4) || (rp_antialiasing == "SMAA") || (rp_antialiasing == "TAA") || (rp_depth_texture) || (rp_volumes))
 			{
 				var t = new RenderTargetRaw();
 				t.name = "buf";
@@ -202,7 +223,7 @@ class RenderPathForward {
 		}
 		#end
 
-		#if ((rp_antialiasing == "SMAA") || (rp_antialiasing == "TAA") || (rp_ssr && !rp_ssr_half) || (rp_water) || (rp_depth_texture))
+		#if ((rp_antialiasing == "SMAA") || (rp_antialiasing == "TAA") || (rp_ssr && !rp_ssr_half) || (rp_water) || (rp_depth_texture) || (rp_volumes && rp_render_to_texture))
 		{
 			var t = new RenderTargetRaw();
 			t.name = "bufa";

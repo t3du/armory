@@ -18,6 +18,7 @@ import arm.material.make_overlay as make_overlay
 import arm.material.make_transluc as make_transluc
 import arm.material.make_refract as make_refract
 import arm.material.make_voxel as make_voxel
+import arm.material.make_volume as make_volume
 import arm.material.mat_state as mat_state
 import arm.material.mat_utils as mat_utils
 from arm.material.shader import Shader, ShaderContext, ShaderData
@@ -35,6 +36,7 @@ if arm.is_reload(__name__):
     make_overlay = arm.reload_module(make_overlay)
     make_transluc = arm.reload_module(make_transluc)
     make_voxel = arm.reload_module(make_voxel)
+    make_volume = arm.reload_module(make_volume)
     mat_state = arm.reload_module(mat_state)
     mat_utils = arm.reload_module(mat_utils)
     arm.material.shader = arm.reload_module(arm.material.shader)
@@ -60,6 +62,17 @@ def build(material: Material, mat_users: Dict[Material, List[Object]], mat_armus
     wrd = bpy.data.worlds['Arm']
     rpdat = arm.utils.get_rp()
     rpasses = mat_utils.get_rpasses(material)
+    
+    has_volume = False
+    if len(mat_state.output_node.inputs) > 1 and mat_state.output_node.inputs[1].is_linked:
+            has_volume = True
+            if 'volume' not in rpasses:
+                rpasses.append('volume')
+            if 'mesh' in rpasses:
+                rpasses.remove('mesh')
+            if 'shadowmap' in rpasses:
+                rpasses.remove('shadowmap')
+
     matname = arm.utils.safesrc(arm.utils.asset_name(material))
     rel_path = arm.utils.build_dir() + '/compiled/Shaders/'
     full_path = arm.utils.get_fp() + '/' + rel_path
@@ -72,6 +85,7 @@ def build(material: Material, mat_users: Dict[Material, List[Object]], mat_armus
     bind_textures = dict()
 
     for rp in rpasses:
+
         car = []
         bind_constants[rp] = car
         mat_state.bind_constants = car
@@ -83,9 +97,6 @@ def build(material: Material, mat_users: Dict[Material, List[Object]], mat_armus
 
         if rpdat.rp_driver != 'Armory' and arm.api.drivers[rpdat.rp_driver]['make_rpass'] is not None:
             con = arm.api.drivers[rpdat.rp_driver]['make_rpass'](rp)
-
-        if con is not None:
-            pass
 
         elif rp == 'mesh':
             con = make_mesh.make(rp, rpasses)
@@ -111,10 +122,14 @@ def build(material: Material, mat_users: Dict[Material, List[Object]], mat_armus
         elif rp == 'voxel':
             con = make_voxel.make(rp)
 
+        elif rp == 'volume':
+            con = make_volume.make(rp)
+
         elif rpass_hook is not None:
             con = rpass_hook(rp)
 
-        write_shaders(rel_path, con, rp, matname)
+        if con is not None:
+            write_shaders(rel_path, con, rp, matname)
 
     shader_data_name = matname + '_data'
 
