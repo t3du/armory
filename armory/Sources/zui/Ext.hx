@@ -305,10 +305,13 @@ class Ext {
 
 	public static function textArea(ui: Zui, handle: Handle, align = Align.Left, editable = true, label = "", wordWrap = false): String {
 		handle.changed = false;
+		if (handle.text == null) handle.text = "";
 		handle.text = StringTools.replace(handle.text, "\t", "    ");
 		var prevText = handle.text;
 		var selected = ui.textSelectedHandle == handle; // Text being edited
 		var lines = handle.text.split("\n");
+		if (handle.position >= lines.length) handle.position = lines.length - 1;
+		if (handle.position < 0) handle.position = 0;
 		var showLabel = (lines.length == 1 && lines[0] == "");
 		var keyPressed = selected && ui.isKeyPressed;
 		ui.highlightOnSelect = false;
@@ -339,6 +342,8 @@ class Ext {
 				}
 			}
 			lines.push(line);
+			if (handle.position >= lines.length) handle.position = lines.length - 1;
+			if (handle.position < 0) handle.position = 0;
 			if (selected) {
 				ui.textSelected = handle.text = lines[handle.position];
 			}
