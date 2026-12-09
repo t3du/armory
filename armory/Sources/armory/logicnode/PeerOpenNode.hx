@@ -4,7 +4,7 @@ import armory.network.PeerNetwork;
 
 class PeerOpenNode extends LogicNode {
 	var peerId: String;
-	var error:Dynamic;
+	var error: Dynamic;
 
 	public function new(tree:LogicTree) {
 		super(tree);
