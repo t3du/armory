@@ -380,6 +380,84 @@ class SoundGenerator {
 		}
 	}
 
+	public function addTibetanBowl(frequency: Float, duration: Float, brightness: Float, strike: Bool): Void {
+		if (byteData == null) return;
+
+		var numSamples = Std.int(samplingRate * duration);
+		var amplitude = (bitsPerSample == 8) ? 127.0 : 16384.0;
+
+		var ratios: Array<Float> = [1.0, 2.75, 5.15, 8.10, 11.55];
+		var baseAmps: Array<Float> = [1.00, 0.72, 0.48, 0.28, 0.15];
+		var decayMult: Array<Float> = [1.00, 0.82, 0.65, 0.48, 0.32];
+
+		var numPartials = ratios.length;
+
+		var phases: Array<Float> = [];
+		var phaseIncs: Array<Float> = [];
+		var beatPhases: Array<Float> = [];
+		var beatIncs: Array<Float> = [];
+		var amps: Array<Float> = [];
+		var decayPerSample: Array<Float> = [];
+
+		var twoPi = 2 * Math.PI;
+		var mainTau = duration * (strike ? 0.42 : 0.55);
+		var invMainTau = 1.0 / mainTau;
+
+		var totalAmp = 0.0;
+		for (a in baseAmps) totalAmp += a;
+		var norm = 1.0 / totalAmp;
+
+		for (p in 0...numPartials) {
+			var freq = frequency * ratios[p];
+			var beatHz = 0.55 + p * 0.28;
+			var detune = 1.0 + (beatHz / freq) * 0.45;
+
+			phases.push(Math.random() * twoPi);
+			beatPhases.push(Math.random() * twoPi);
+
+			phaseIncs.push(twoPi * freq / samplingRate);
+			beatIncs.push(twoPi * freq * detune / samplingRate);
+
+			var amp = baseAmps[p] * Math.pow(brightness, p * 0.4) * norm;
+			amps.push(amp);
+
+			var tau = mainTau * decayMult[p];
+			decayPerSample.push(Math.exp(-1.0 / (tau * samplingRate)));
+		}
+
+		var attackTime = strike ? 0.014 : 0.32;
+		var attackSamples = Std.int(attackTime * samplingRate);
+		var invAttack = 1.0 / attackSamples;
+
+		var currentAmps: Array<Float> = amps.copy();
+
+		for (i in 0...numSamples) {
+			var sampleVal: Float = 0.0;
+
+			var envAttack: Float = 1.0;
+			if (i < attackSamples) {
+				var p = i * invAttack;
+				envAttack = strike ? (p * p) : (p * p * (3 - 2 * p));
+			}
+
+			for (p in 0...numPartials) {
+				phases[p] += phaseIncs[p];
+				beatPhases[p] += beatIncs[p];
+
+				if (phases[p] > twoPi) phases[p] -= twoPi;
+				if (beatPhases[p] > twoPi) beatPhases[p] -= twoPi;
+
+				var osc = Math.sin(phases[p]) * 0.72 + Math.sin(beatPhases[p]) * 0.28;
+				sampleVal += osc * currentAmps[p];
+
+				currentAmps[p] *= decayPerSample[p];
+			}
+
+			sampleVal *= amplitude * envAttack;
+			writeSample(sampleVal);
+		}
+	}
+
 	public function playDSPFilter(mode: String, freq1: Float, freq2: Float = 0.0, ?onComplete: Void->Void): Void {
 		if (sound == null || sound.uncompressedData == null) return;
 
