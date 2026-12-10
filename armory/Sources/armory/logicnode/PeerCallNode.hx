@@ -3,7 +3,7 @@ package armory.logicnode;
 import armory.network.PeerNetwork;
 
 class PeerCallNode extends LogicNode {
-	var callId = "";
+	var callId:String;
 	var error:Dynamic;
 
 	public function new(tree:LogicTree) {
