@@ -3,8 +3,8 @@ package armory.logicnode;
 import armory.network.PeerNetwork;
 
 class PeerOpenNode extends LogicNode {
-	var peerId: String;
-	var error: Dynamic;
+	var peerId:String;
+	var error:Dynamic;
 
 	public function new(tree:LogicTree) {
 		super(tree);
