@@ -23,6 +23,24 @@ class PeerNetwork {
 			return;
 		}
 		var peerId:Dynamic = null;
+		if (options != null && options.debug != null && options.debug > 0) {
+			var previousLogFunction:Dynamic = options.logFunction;
+			options.logFunction = function(level:Int, _message:Dynamic) {
+				var args:Array<Dynamic> = js.Syntax.code("Array.prototype.slice.call(arguments, 1)");
+				var message = args.map(function(value:Dynamic) return Std.string(value)).join(" ");
+				haxe.Log.trace(message);
+
+				if (previousLogFunction != null) {
+					var previousArgs:Array<Dynamic> = [level];
+					for (arg in args) previousArgs.push(arg);
+					Reflect.callMethod(null, previousLogFunction, previousArgs);
+				}
+				else {
+					var consoleMethod = level >= 3 ? "log" : level >= 2 ? "warn" : "error";
+					js.Syntax.code("console[{0}].apply(console, {1})", consoleMethod, args);
+				}
+			};
+		}
 		try {
 			if (options == null) {
 				peerId = id == ""
