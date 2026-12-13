@@ -26,6 +26,7 @@ class GetDebugConsoleSettings extends LogicNode {
 				#else
 				return "";
 				#end
+			case 5: return #if arm_debug DebugConsole.getTraces() #else "" #end;
 		}
 		return null;
 	}

@@ -14,6 +14,7 @@ class GetDebugConsoleSettingsNode(ArmLogicTreeNode):
     @output Position: The initial position of the debug console.
         Possible values if the debug console is enabled: `"Left"`, `"Center"`, `"Right"`.
         If the debug console is disabled, the returned value is an empty string `""`.
+    @output Traces: All debug console traces as a newline-separated string.
     """
     bl_idname = 'LNGetDebugConsoleSettings'
     bl_label = 'Get Debug Console Settings'
@@ -26,6 +27,7 @@ class GetDebugConsoleSettingsNode(ArmLogicTreeNode):
         self.add_output('ArmBoolSocket', 'Hovered')
         self.add_output('ArmFloatSocket', 'UI Scale')
         self.add_output('ArmStringSocket', 'Position')
+        self.add_output('ArmStringSocket', 'Traces')
 
     def get_replacement_node(self, node_tree: bpy.types.NodeTree):
         if self.arm_version not in (0, 1):

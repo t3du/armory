@@ -16,6 +16,13 @@ import armory.renderpath.Inc.ShadowMapAtlas;
 #end
 #end
 
+typedef DebugTraceEntry = {
+	var id: Int;
+	var text: String;
+	var compactText: String;
+	var expanded: Bool;
+}
+
 #if arm_debug
 @:access(zui.Zui)
 @:access(armory.logicnode.LogicNode)
@@ -79,6 +86,10 @@ class DebugConsole extends Trait {
 	var shortcutScaleOut = kha.input.KeyCode.CloseBracket;
 
 	var mouse: iron.system.Input.Mouse;
+	var expandedConsole = false;
+	var expandedConsoleWidth = 0.8;
+	var expandedConsoleHeight = 0.6;
+	var previousExpandedConsoleHeight = -1;
 
 	#if arm_shadowmap_atlas
 	var lightColorMap: Map<String, Int> = new Map();
@@ -209,15 +220,33 @@ class DebugConsole extends Trait {
 	}
 
 	static var haxeTrace: Dynamic->haxe.PosInfos->Void = null;
-	static var lastTraces: Array<String> = [""];
+	static var nextTraceId = 1;
+	static var lastTraces: Array<DebugTraceEntry> = [{id: 0, text: "", compactText: "", expanded: false}];
 	static function consoleTrace(v: Dynamic, ?inf: haxe.PosInfos) {
-		lastTraces.unshift(haxe.Log.formatOutput(v, traceWithPosition ? inf : null));
-		if (lastTraces.length > 100) lastTraces.pop();
+		var value = Std.string(v);
+		var compactText = traceWithPosition && inf != null ? haxe.io.Path.withoutDirectory(inf.fileName) + ": " + value : value;
+		if (compactText.length > 160) compactText = compactText.substr(0, 157) + "...";
+		lastTraces.unshift({
+			id: nextTraceId++,
+			text: haxe.Log.formatOutput(v, traceWithPosition ? inf : null),
+			compactText: compactText,
+			expanded: false
+		});
 		haxeTrace(v, inf);
+	}
+
+	public static function getTraces(): String {
+		var traces = new Array<String>();
+		for (i in 0...lastTraces.length) {
+			var text = lastTraces[lastTraces.length - 1 - i].text;
+			if (text != "") traces.push(text);
+		}
+		return traces.join("\n");
 	}
 
 	function render2D(g: kha.graphics2.Graphics) {
 		var hwin = Id.handle();
+		var hconsole = Id.handle();
 		var htab = Id.handle({position: 0});
 
 		var avg = Math.round(frameTimeAvg * 10000) / 10;
@@ -292,6 +321,55 @@ class DebugConsole extends Trait {
 		if (bindG) g.end();
 
 		ui.begin(g);
+
+		function drawTrace(entry: DebugTraceEntry) {
+			var isLong = entry.text.length > 120 || entry.text.indexOf("\n") >= 0;
+			if (!isLong) {
+				ui.text(entry.text);
+				return;
+			}
+			var title = entry.text.substr(0, 100);
+			if (entry.text.length > 100) title += "...";
+			var traceHandle = Id.handle().nest(entry.id, {selected: entry.expanded});
+			entry.expanded = ui.panel(traceHandle, title);
+			if (!entry.expanded) return;
+			for (line in entry.text.split("\n")) {
+				if (line.length == 0) ui.text("");
+				else {
+					var offset = 0;
+					while (offset < line.length) {
+						var count = Std.int(Math.min(120, line.length - offset));
+						ui.text(line.substr(offset, count));
+						offset += count;
+					}
+				}
+			}
+		}
+
+		// Draw the expanded log first so the console panel and its size controls stay on top.
+		if (expandedConsole) {
+			var consoleW = Std.int(Math.max(120, iron.App.w() * expandedConsoleWidth));
+			var consoleH = Std.int(Math.max(100, iron.App.h() * expandedConsoleHeight));
+			consoleW = Std.int(Math.min(consoleW, iron.App.w()));
+			consoleH = Std.int(Math.min(consoleH, iron.App.h()));
+			if (previousExpandedConsoleHeight >= 0 && consoleH != previousExpandedConsoleHeight)
+				hconsole.dragY += Std.int((consoleH - previousExpandedConsoleHeight) / 2);
+			previousExpandedConsoleHeight = consoleH;
+			var consoleX = Std.int((iron.App.w() - consoleW) / 2);
+			var consoleY = Std.int((iron.App.h() - consoleH) / 2);
+			if (ui.window(hconsole, consoleX, consoleY, consoleW, consoleH, true)) {
+				final eh = ui.t.ELEMENT_H;
+				ui.t.ELEMENT_H = ui.fontSize;
+				for (i in 0...lastTraces.length) {
+					var t = lastTraces[lastTraces.length - 1 - i];
+					if (t.text == "") continue;
+					drawTrace(t);
+					ui.separator(6, false);
+				}
+				ui.t.ELEMENT_H = eh;
+			}
+			isDebugConsoleHovered = isDebugConsoleHovered || isZuiWindowHovered(hconsole, consoleX, consoleY);
+		}
 
 		if (ui.window(hwin, wx, wy, ww, wh, true)) {
 
@@ -972,7 +1050,7 @@ class DebugConsole extends Trait {
 					ui.unindent();
 				}
 			}
-			if (ui.tab(htab, lastTraces[0] == "" ? "Console" : lastTraces[0].substr(0, 20))) {
+			if (ui.tab(htab, "Console")) {
 				#if js
 				if (ui.panel(Id.handle({selected: false}), "Script")) {
 					ui.indent();
@@ -993,14 +1071,19 @@ class DebugConsole extends Trait {
 					if (ui.isHovered) ui.tooltip("Whether to prepend the position of print/trace statements to the printed text");
 
 					if (ui.button("Clear")) {
-						lastTraces[0] = "";
-						lastTraces.splice(1, lastTraces.length - 1);
+						lastTraces.splice(0, lastTraces.length);
+						lastTraces.push({id: nextTraceId++, text: "", compactText: "", expanded: false});
 					}
 					if (ui.isHovered) ui.tooltip("Clear the log output");
+					if (ui.button(expandedConsole ? "Close" : "Expand")) expandedConsole = !expandedConsole;
+					expandedConsoleWidth = ui.slider(Id.handle({value: expandedConsoleWidth}), "Width", 0, 1, true);
+					if (expandedConsole && ui.inputDown && ui.isHovered) ui.dragHandle = null;
+					expandedConsoleHeight = ui.slider(Id.handle({value: expandedConsoleHeight}), "Height", 0, 1, true);
+					if (expandedConsole && ui.inputDown && ui.isHovered) ui.dragHandle = null;
 
 					final eh = ui.t.ELEMENT_H;
 					ui.t.ELEMENT_H = ui.fontSize;
-					for (t in lastTraces) ui.text(t);
+					for (i in 0...Std.int(Math.min(20, lastTraces.length))) ui.text(lastTraces[i].compactText);
 					ui.t.ELEMENT_H = eh;
 
 					ui.unindent();
