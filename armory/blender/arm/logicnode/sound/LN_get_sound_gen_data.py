@@ -4,6 +4,7 @@ class GetSoundGenDataNode(ArmLogicTreeNode):
     """Gets the data of the given SoundGen."""
     bl_idname = 'LNGetSoundGenDataNode'
     bl_label = 'Get SoundGen Data'
+    arm_section = 'gen-get'
     arm_version = 1
 
     def arm_init(self, context):
