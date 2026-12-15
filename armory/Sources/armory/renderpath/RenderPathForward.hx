@@ -46,7 +46,30 @@ class RenderPathForward {
 		}
 		#end
 
-		#if rp_blending
+		#if (rp_volumes && rp_render_to_texture)
+		{
+			path.setTarget("volumeD");
+			path.bindTarget("_main", "tex");
+			path.drawShader("shader_datas/copy_pass/copy_pass");
+
+			RenderPathCreator.setTargetMeshes();
+			path.bindTarget("volumeD", "gbufferD");
+			#if rp_blending
+			path.drawMeshes("blend_volume");
+			#else
+			path.drawMeshes("volume");
+			#end
+		}
+		#elseif rp_volumes
+		{
+			RenderPathCreator.setTargetMeshes();
+			#if rp_blending
+			path.drawMeshes("blend_volume");
+			#else
+			path.drawMeshes("volume");
+			#end
+		}
+		#elseif rp_blending
 		{
 			RenderPathCreator.setTargetMeshes();
 			path.drawMeshes("blend");
@@ -159,6 +182,20 @@ class RenderPathForward {
 			}
 			#else
 			{
+				path.loadShader("shader_datas/copy_pass/copy_pass");
+			}
+			#end
+
+			#if rp_volumes
+			{
+				var t = new RenderTargetRaw();
+				t.name = "volumeD";
+				t.width = 0;
+				t.height = 0;
+				t.displayp = Inc.getDisplayp();
+				t.format = "R32";
+				t.scale = Inc.getSuperSampling();
+				path.createRenderTarget(t);
 				path.loadShader("shader_datas/copy_pass/copy_pass");
 			}
 			#end

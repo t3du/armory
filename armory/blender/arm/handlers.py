@@ -249,6 +249,9 @@ def reload_blend_data():
     armory_pbr = bpy.data.node_groups.get('Armory PBR')
     if armory_pbr is None:
         load_library('Armory PBR')
+    armory_volume = bpy.data.node_groups.get('Armory Volume')
+    if armory_volume is None:
+        load_library('Armory Volume')
     custom_tilesheet = bpy.data.node_groups.get('CustomTilesheet')
     if custom_tilesheet is None:
         load_library('CustomTilesheet')

@@ -86,6 +86,26 @@ def parse(nodes, con: ShaderContext,
     state = None
 
 
+def parse_input_socket(inp: bpy.types.NodeSocket, con: ShaderContext, vert: Shader, frag: Shader):
+    """Parse a material input socket outside the regular material-output pass."""
+    global state
+
+    parser_state = ParserState(ParserContext.OBJECT, mat_state.material.name)
+    parser_state.con = con
+    parser_state.vert = vert
+    parser_state.frag = frag
+    parser_state.curshader = frag
+    parser_state.parse_surface = False
+    parser_state.parse_opacity = False
+    parser_state.parse_displacement = False
+
+    state = parser_state
+    try:
+        return parse_input(inp)
+    finally:
+        state = None
+
+
 def parse_material_output(node: bpy.types.Node, custom_particle_node: bpy.types.Node):
     global particle_info
 

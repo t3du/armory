@@ -329,6 +329,20 @@ class RenderPathDeferred {
 		}
 		#end
 		
+		#if rp_volumes
+		{
+			path.loadShader("shader_datas/copy_pass/copy_pass");
+			var t = new RenderTargetRaw();
+			t.name = "volumeD";
+			t.width = 0;
+			t.height = 0;
+			t.displayp = Inc.getDisplayp();
+			t.format = "R32";
+			t.scale = Inc.getSuperSampling();
+			path.createRenderTarget(t);
+		}
+		#end
+
 		#if rp_ssrefr
 		{
 			path.loadShader("shader_datas/ssrefr_pass/ssrefr_pass");
@@ -695,7 +709,21 @@ class RenderPathDeferred {
 		}
 		#end
 
-		#if rp_blending
+		#if rp_volumes
+		{
+			path.setTarget("volumeD");
+			path.bindTarget("_main", "tex");
+			path.drawShader("shader_datas/copy_pass/copy_pass");
+
+			path.setTarget("tex");
+			path.bindTarget("volumeD", "gbufferD");
+			#if rp_blending
+			path.drawMeshes("blend_volume");
+			#else
+			path.drawMeshes("volume");
+			#end
+		}
+		#elseif rp_blending
 		{
 			path.setTarget("tex");
 			path.drawMeshes("blend");
