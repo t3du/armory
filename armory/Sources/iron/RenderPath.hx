@@ -362,6 +362,22 @@ class RenderPath {
 	static inline function meshRenderLoop(g: Graphics, context: String, _bindParams: Array<String>, _meshes: Array<MeshObject>) {
 		var isReadingDepth = false;
 
+		if (context == "volume" || context == "blend" || context == "blend_volume") {
+			var i = _meshes.length - 1;
+			while (i >= 0) {
+				var m = _meshes[i];
+				if (context == "blend_volume") {
+					m.render(g, "blend", _bindParams);
+					m.render(g, "volume", _bindParams);
+				}
+				else {
+					m.render(g, context, _bindParams);
+				}
+				i--;
+			}
+			return;
+		}
+
 		for (m in _meshes) {
 			#if rp_depth_texture
 				// First mesh that reads depth

@@ -448,6 +448,8 @@ def build():
 
     if has_volume:
         assets.add_khafile_def('rp_volumes')
+        if rpdat.rp_renderer == 'Deferred' or rpdat.rp_render_to_texture:
+            assets.add_shader_pass('copy_pass')
 
     gbuffer2 = '_Veloc' in wrd.world_defs or '_IgnoreIrr' in wrd.world_defs
     if gbuffer2:
