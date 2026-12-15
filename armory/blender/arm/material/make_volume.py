@@ -1,11 +1,13 @@
 import arm
 import arm.material.cycles as cycles
+import arm.material.make_attrib as make_attrib
 import arm.material.make_finalize as make_finalize
 import arm.material.make_mesh as make_mesh
 import arm.material.mat_state as mat_state
 
 if arm.is_reload(__name__):
     cycles = arm.reload_module(cycles)
+    make_attrib = arm.reload_module(make_attrib)
     make_finalize = arm.reload_module(make_finalize)
     make_mesh = arm.reload_module(make_mesh)
     mat_state = arm.reload_module(mat_state)
@@ -97,6 +99,9 @@ def make(context_id):
     if use_uniform_time:
         frag.add_uniform('float time', link='_time')
 
+    if (frag.contains('texCoord') and not vert.contains('texCoord')) or (frag.contains('texCoord1') and not vert.contains('texCoord1')):
+        make_attrib.write_tex_coords(con_volume, vert, frag, con_volume.tese)
+
     frag.add_out('vec4 fragColor')
     frag.add_function("""
     float fhash(float n) { return fract(sin(n) * 43758.5453); }
@@ -119,9 +124,9 @@ def make(context_id):
     """)
 
     depth_code = """
-        vec2 texCoord = gl_FragCoord.xy / screenSize;
-        float sceneDepth = textureLod(gbufferD, texCoord, 0.0).r * 2.0 - 1.0;
-        vec3 scenePosition = getPos2(invVP, sceneDepth, texCoord);
+        vec2 screenUV = gl_FragCoord.xy / screenSize;
+        float sceneDepth = textureLod(gbufferD, screenUV, 0.0).r * 2.0 - 1.0;
+        vec3 scenePosition = getPos2(invVP, sceneDepth, screenUV);
         vec3 sceneLocalPos = (invW * vec4(scenePosition, 1.0)).xyz;
         float sceneDistance = dot(sceneLocalPos - rayStart, rayDir);
         if (sceneDistance <= 0.0) discard;
