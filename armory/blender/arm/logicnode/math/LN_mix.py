@@ -40,4 +40,6 @@ class MixNode(ArmLogicTreeNode):
     def draw_buttons(self, context, layout):
         layout.prop(self, 'property2')
         layout.prop(self, 'property0')
-        layout.prop(self, 'property1')
+
+        if self.property0 != 'Linear':
+            layout.prop(self, 'property1')
