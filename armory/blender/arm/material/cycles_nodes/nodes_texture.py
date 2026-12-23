@@ -366,6 +366,11 @@ def parse_tex_sky(node: bpy.types.ShaderNodeTexSky, out_socket: bpy.types.NodeSo
 
     state.world.world_defs += '_EnvSky'
 
+    vector_input = node.inputs.get('Vector')
+    if vector_input is not None and vector_input.is_linked:
+        sky_vector = c.parse_vector_input(vector_input)
+        state.curshader.write(f'pos = normalize({sky_vector});')
+
     if node.sky_type == 'PREETHAM' or node.sky_type == 'HOSEK_WILKIE':
         if node.sky_type == 'PREETHAM':
             log.info('Info: Preetham sky model is not supported, using Hosek Wilkie sky model instead')
