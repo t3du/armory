@@ -2264,10 +2264,10 @@ class ARM_PT_RenderPathCompositorPanel(bpy.types.Panel):
 
         col = layout.column()
         draw_conditional_prop(col, 'Fish Eye', rpdat, 'arm_fisheye', 'arm_fisheye_strength')
-        col.prop(rpdat, 'arm_lensflare')
         layout.separator()
 
         col = layout.column()
+        col.prop(rpdat, 'arm_lensflare')
         col.prop(rpdat, 'arm_lens')
         col = col.column(align=True)
         col.enabled = rpdat.arm_lens
